@@ -1,0 +1,4 @@
+bölme,macro_f1_mean,macro_f1_std,test_kişilerinin_train'de_görülme_oranı,katman_skorları
+Deneme bazlı (rastgele),0.7362607696381065,0.0017064080752126985,0.9996892563128974,"[0.734, 0.736, 0.739, 0.737, 0.736]"
+Seans bazlı (aynı kişinin diğer seansları train'de olabilir),0.666550597720092,0.010781319518915762,0.9408314452466581,"[0.65, 0.679, 0.678, 0.662, 0.665]"
+Kişi bazlı (doğru),0.5012494170048869,0.013141756555174154,0.0,"[0.495, 0.494, 0.527, 0.496, 0.494]"

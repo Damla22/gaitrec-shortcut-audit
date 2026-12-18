@@ -1,0 +1,7 @@
+adım,seans,kişi,kişi_HC,kişi_H,kişi_K,kişi_A,kişi_C
+Tüm metadata,8971,2295,211,450,625,627,382
+Sadece ilk ölçüm seansı (SESSION_TYPE=1),2697,2055,211,406,561,545,332
+Sadece kendi hızında yürüyüş (SPEED=2),2159,2055,211,406,561,545,332
+"Ortopedik ayakkabı hariç (SHOD_CONDITION ∈ {0,1})",2115,2013,211,404,555,532,311
+Ortopedik tabanlık hariç,1916,1855,211,382,528,483,251
+Kişi başına tek seans,1855,1855,211,382,528,483,251

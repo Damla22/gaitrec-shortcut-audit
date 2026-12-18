@@ -1,0 +1,7 @@
+model,değişken,test,chi2,p
+LogReg,Cinsiyet,hasta→HC oranı farkı,8.12074377835852,0.004376160122277856
+LogReg,Yaş grubu,hasta→HC oranı farkı,11.524052122242974,0.0031447337169159934
+RandomForest,Cinsiyet,hasta→HC oranı farkı,1.2088976948936965,0.27155054052246164
+RandomForest,Yaş grubu,hasta→HC oranı farkı,14.411607195246095,0.0007422654736223999
+MLP,Cinsiyet,hasta→HC oranı farkı,2.1658907632858995,0.14110283709616586
+MLP,Yaş grubu,hasta→HC oranı farkı,6.221981818324116,0.04455678173462111

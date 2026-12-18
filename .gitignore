@@ -1,0 +1,26 @@
+# Veri GitHub'a yüklenmez (büyük + lisans). README'de indirme bağlantısı var.
+data/raw/*
+data/synthetic/*
+!data/raw/.gitkeep
+data/processed/
+
+# Python ortamı ve önbellekler
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+*.pyc
+
+# Eski yerel çalıştırmanın yedek tabloları (makale yeni sonuçları kullanıyor)
+outputs/tables/local_run_backup/
+
+# Word geçici dosyaları
+~$*
+
+# Raporlar ve makale GitHub'a konmaz (Teams'e ayrıca yüklenir)
+paper/
+
+# Eski taslak notebook (kullanılmıyor)
+notebooks/main.ipynb
+scripts/build_notebook.py
