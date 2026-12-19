@@ -77,8 +77,3 @@ outputs/                Tablolar (CSV) ve şekiller (PNG 600 dpi + PDF)
 
 İlk çalıştırmada tüm seanslar okunup `data/processed/session_table.pkl` önbelleğe yazılır.
 Denetim deneylerinde hiperparametreler, ana deneyde train-içi CV ile seçilen değerlere sabitlenmiştir (table3).
-
-## Yapay zekâ kullanım beyanı
-Bu projede deney tasarımı, kod taslağı ve gözden geçirme aşamalarında bir yapay zekâ asistanından
-(Claude, Anthropic) yararlanılmıştır. Kodun tamamı öğrenci tarafından okunmuş, sabit kütüphane
-sürümleriyle çalıştırılmış ve kontrol edilmiştir; sonuçlar gerçek veri üzerinde öğrenci tarafından üretilmiştir.
