@@ -234,7 +234,9 @@ def cohort_ablation(X_sess, info, cohorts: dict, models: dict, n_splits=C.N_CV_S
     """Her kohortta aynı kişi katmanlarıyla eğit; iki yerde test et:
         (i)  kendi kohortunun test satırları  -> yayımlanan tipik sonuç
         (ii) test kişilerinin TEMİZ seansları -> modelin gerçekten patolojiyi öğrenip öğrenmediği
-    Kısayol öğrenen model (i)'de yüksek, (ii)'de düşük skor alır.
+        (iii) (i)'in yalnızca temiz testte de bulunan kişilerle sınırlanmış hâli (aynı kişiler)
+        (iv) (iii)'ün kişi düzeyi hâli: seans olasılıkları kişi başına ortalanır (her kişi bir kez sayılır)
+    Kısayol öğrenen model (i)/(iii)/(iv)'te yüksek, (ii)'de düşük skor alır.
     """
     clean_ids = cohorts["C0: Temiz kohort"]
     all_ids = cohorts["C3: + kontrol/tekrar seansları (tüm veri)"]
@@ -244,18 +246,33 @@ def cohort_ablation(X_sess, info, cohorts: dict, models: dict, n_splits=C.N_CV_S
     for rep in range(n_repeats):
         for k, te_subj in enumerate(subject_folds(subj, lab, n_splits, RS + rep)):
             te_clean = clean_ids[info.loc[clean_ids, "SUBJECT_ID"].isin(te_subj)]
+            clean_subj_te = set(info.loc[te_clean, "SUBJECT_ID"])
             for cname, ids in cohorts.items():
                 in_te = info.loc[ids, "SUBJECT_ID"].isin(te_subj).to_numpy()
                 tr_ids, te_ids = ids[~in_te], ids[in_te]
                 for mname, model in models.items():
                     t0 = time.time()
                     est = clone(model).fit(X_sess.loc[tr_ids], info.loc[tr_ids, "CLASS_LABEL"])
-                    for test_name, tids in [("kendi kohortu", te_ids), ("temiz test", te_clean)]:
+                    # Ortak kişiler: kendi kohortunun test satırlarından yalnızca temiz testte de bulunan kişiler
+                    te_common = te_ids[info.loc[te_ids, "SUBJECT_ID"].isin(clean_subj_te).to_numpy()]
+                    for test_name, tids in [("kendi kohortu", te_ids), ("temiz test", te_clean),
+                                            ("kendi kohortu (ortak kişiler)", te_common)]:
                         p = est.predict(X_sess.loc[tids])
                         pr = est.predict_proba(X_sess.loc[tids])
                         rows.append({"rep": rep, "fold": k, "kohort": cname, "model": mname,
                                      "test": test_name, "n_train": len(tr_ids), "n_test": len(tids),
+                                     "n_test_kişi": info.loc[tids, "SUBJECT_ID"].nunique(),
                                      **multiclass_metrics(info.loc[tids, "CLASS_LABEL"], p, pr, est.classes_)})
+                    # Kişi düzeyi: ortak kişilerin seans olasılıkları ortalanır -> her kişi bir kez sayılır
+                    pr = pd.DataFrame(est.predict_proba(X_sess.loc[te_common]), index=te_common, columns=est.classes_)
+                    g = info.loc[te_common, "SUBJECT_ID"].to_numpy()
+                    pr_s = pr.groupby(g).mean()
+                    y_s = info.loc[te_common, ["SUBJECT_ID", "CLASS_LABEL"]].drop_duplicates("SUBJECT_ID").set_index("SUBJECT_ID").loc[pr_s.index, "CLASS_LABEL"]
+                    p_s = pr_s.columns.to_numpy()[pr_s.to_numpy().argmax(1)]
+                    rows.append({"rep": rep, "fold": k, "kohort": cname, "model": mname,
+                                 "test": "kendi kohortu (ortak kişiler, kişi düzeyi)", "n_train": len(tr_ids),
+                                 "n_test": len(pr_s), "n_test_kişi": len(pr_s),
+                                 **multiclass_metrics(y_s, p_s, pr_s.to_numpy(), est.classes_)})
                     print(f"  rep{rep} fold{k} {cname[:2]} {mname:<12} {time.time() - t0:5.1f} sn")
     return pd.DataFrame(rows)
 
@@ -275,6 +292,17 @@ def ablation_tests(abl: pd.DataFrame) -> pd.DataFrame:
                                              n_train=int(dc["n_train"].mean()), n_test=int(dc["n_test"].mean()))
                 out.append({"model": mname, "karşılaştırma": f"{cname[:2]} − C0", "metrik": metric,
                             "ortalama_fark": diff, "t": t, "p": p})
+    # Aynı kişiler üzerinde: kendi kohortu (kişi düzeyi) − temiz test
+    for (mname, cname), d in abl.groupby(["model", "kohort"]):
+        if cname.startswith("C0"):
+            continue
+        a = d[d["test"] == "kendi kohortu (ortak kişiler, kişi düzeyi)"].sort_values(["rep", "fold"])
+        b = d[d["test"] == "temiz test"].sort_values(["rep", "fold"])
+        for metric in ["macro_f1", "hc_f1"]:
+            diff, t, p = corrected_ttest(a[metric].to_numpy(), b[metric].to_numpy(),
+                                         n_train=int(b["n_train"].mean()), n_test=int(b["n_test"].mean()))
+            out.append({"model": mname, "karşılaştırma": f"{cname[:2]} kendi (ortak kişi, kişi düzeyi) − temiz",
+                        "metrik": metric, "ortalama_fark": diff, "t": t, "p": p})
     return pd.DataFrame(out)
 
 

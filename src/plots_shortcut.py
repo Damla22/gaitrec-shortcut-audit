@@ -19,16 +19,19 @@ def ablation_plot(abl_summary: pd.DataFrame, metric="macro_f1", name="fig11_coho
     x = np.arange(len(cohorts))
     for ax, m in zip(axes, models):
         d = abl_summary[abl_summary["model"] == m]
-        for i, (test, color) in enumerate([("kendi kohortu", "#9e9e9e"), ("temiz test", "#1f4e79")]):
+        tests = [("kendi kohortu", "#9e9e9e"), ("kendi kohortu (ortak kişiler, kişi düzeyi)", "#9dc3e6"), ("temiz test", "#1f4e79")]
+        tests = [t for t in tests if t[0] in set(d["test"])]
+        w = 0.8 / len(tests)
+        for i, (test, color) in enumerate(tests):
             dd = d[d["test"] == test].set_index("kohort").loc[cohorts]
-            ax.bar(x + (i - 0.5) * 0.38, dd[f"{metric}_mean"], 0.38, yerr=dd[f"{metric}_std"],
+            ax.bar(x + (i - (len(tests) - 1) / 2) * w, dd[f"{metric}_mean"], w, yerr=dd[f"{metric}_std"],
                    capsize=2, color=color, label=test)
         ax.set_xticks(x, [c.split(":")[0] for c in cohorts])
         ax.set_title(m)
         ax.grid(axis="y", alpha=0.3)
     axes[0].set_ylabel({"macro_f1": "Macro-F1", "hc_f1": "Sağlıklı sınıfı F1"}[metric])
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 1.04))
+    fig.legend(h, l, loc="upper center", ncol=len(h), frameon=False, fontsize=7, bbox_to_anchor=(0.5, 1.05))
     fig.tight_layout()
     _save(fig, name)
 

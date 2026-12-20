@@ -26,8 +26,8 @@ from .split import subject_level_split
 L = {
     "en": dict(HC="Healthy", H="Hip", K="Knee", A="Ankle", C="Calcaneus",
                stance="Stance phase (%)", fv="Vertical GRF (BW)", fap="Anterior–posterior GRF (BW)",
-               macro="Macro-F1", hcf1="Healthy-class F1", own="Tested on own cohort",
-               clean="Tested on clean subjects", trial="Trial-wise", session="Session-wise",
+               macro="Macro-F1", hcf1="Healthy-class F1", own="Own cohort (all test sessions)", same="Own cohort (same subjects, subject level)",
+               clean="Clean sessions of the same subjects", trial="Trial-wise", session="Session-wise",
                subject="Subject-wise", auc="AUC (healthy vs. patient)", demo="Demographics only",
                grf="GRF only", rand="Random (unmatched)", matched="Demographically matched",
                pred="Predicted", true="True", fpr="False positive rate", tpr="True positive rate",
@@ -44,8 +44,8 @@ L = {
                      "Shortcut audit (A–F)\nleakage levels · cohort ablation ·\nconfound decoding · matching"]),
     "tr": dict(HC="Sağlıklı", H="Kalça", K="Diz", A="Ayak bileği", C="Kalkaneus",
                stance="Duruş fazı (%)", fv="Dikey GRF (VA)", fap="Ön-arka GRF (VA)",
-               macro="Macro-F1", hcf1="Sağlıklı sınıfı F1", own="Kendi kohortunda test",
-               clean="Temiz kişilerde test", trial="Deneme bazlı", session="Seans bazlı",
+               macro="Macro-F1", hcf1="Sağlıklı sınıfı F1", own="Kendi kohortu (tüm test seansları)", same="Kendi kohortu (aynı kişiler, kişi düzeyi)",
+               clean="Aynı kişilerin temiz seansları", trial="Deneme bazlı", session="Seans bazlı",
                subject="Kişi bazlı", auc="AUC (sağlıklı vs hasta)", demo="Yalnız demografi",
                grf="Yalnız GRF", rand="Rastgele (eşleştirmesiz)", matched="Demografik eşleştirilmiş",
                pred="Tahmin", true="Gerçek", fpr="Yanlış pozitif oranı", tpr="Doğru pozitif oranı",
@@ -185,14 +185,15 @@ def fig_ablation(lang):
     x = np.arange(len(cohorts))
     for ax, m in zip(axes, models):
         d = s[s["model"] == m]
-        for i, (test, col, lab) in enumerate([("kendi kohortu", GREY, l["own"]), ("temiz test", BLUE, l["clean"])]):
+        bars = [("kendi kohortu", GREY, l["own"]), ("kendi kohortu (ortak kişiler, kişi düzeyi)", "#9dc3e6", l["same"]), ("temiz test", BLUE, l["clean"])]
+        for i, (test, col, lab) in enumerate(bars):
             dd = d[d["test"] == test].set_index("kohort").loc[cohorts]
-            ax.bar(x + (i - 0.5) * 0.38, dd["hc_f1_mean"], 0.38, yerr=dd["hc_f1_std"], capsize=2, color=col, label=lab)
+            ax.bar(x + (i - 1) * 0.27, dd["hc_f1_mean"], 0.27, yerr=dd["hc_f1_std"], capsize=1.5, color=col, label=lab)
         ax.set_xticks(x, l["coh"], fontsize=7); ax.set_title(m, fontsize=9); ax.grid(axis="y", alpha=0.3)
         ax.set_ylim(0, 1)
     axes[0].set_ylabel(l["hcf1"])
     h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="upper center", ncol=2, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 1.06))
+    fig.legend(h, lab, loc="upper center", ncol=3, frameon=False, fontsize=7, bbox_to_anchor=(0.5, 1.07))
     fig.tight_layout()
     _save(fig, "fig5_cohort_ablation", lang)
 
